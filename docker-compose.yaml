@@ -1,0 +1,42 @@
+# Start containers
+#
+# start mysql
+# $ docker compose up --force-recreate -d --build photo-service
+#
+# DBeaver issue: Public Key Retrieval is not allowed
+# Solution:
+# Edit driver properties:
+# - allowPublicKeyRetrieval true
+# - useSSL false
+# Should fix theis problem
+#
+# name: ${COMPOSE_PROJECT_NAME}
+
+services:
+  # database definitions
+  photo-service:
+    image: mysql
+    restart: always
+
+    environment:
+      MYSQL_HOST: ${DB_HOST}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+
+    networks: 
+      - photo-service-network
+
+    # to be able to connect the db outside
+    ports:
+      - ${DB_HOST_PORT}:${DB_HOST_PORT}
+
+    volumes:
+      - photo-service-data:/var/lib/mysql
+
+networks: 
+  photo-service-network:
+
+volumes:
+  photo-service-data:
